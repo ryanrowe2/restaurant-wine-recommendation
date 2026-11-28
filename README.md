@@ -171,3 +171,16 @@ This independently authored reference uses fictional data and excludes confident
 - [Verification and design tradeoffs](docs/verification-and-tradeoffs.md)
 - [Release acceptance](docs/release-acceptance.md)
 - [Integration guide](examples/README.md)
+
+<details>
+<summary>Historical Engineering Records</summary>
+
+- [Historical v7 release controls](docs/v7-security-remediation.md)
+- [historical v11 remediation](docs/v11-six-finding-remediation.md)
+- [historical v13 remediation](docs/v13-five-finding-remediation.md)
+- [historical v14 remediation](docs/v14-four-finding-remediation.md)
+- [historical v15 remediation](docs/v15-five-finding-remediation.md)
+- [Historical v16 remediation](docs/v16-eight-finding-remediation.md)
+- [v17 consolidated remediation record](docs/v17-consolidated-remediation.md)
+
+</details>
