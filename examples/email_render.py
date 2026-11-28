@@ -26,8 +26,9 @@ def render_email(recs: list[dict[str, str]]) -> str:
         h = {key: escape(value, quote=True) for key, value in rec.items()}
         display_type = escape(' '.join(word.capitalize() for word in rec['type'].replace('_', ' ').split()), quote=True)
         label = ('TOP CHOICE', 'SECOND CHOICE', 'THIRD CHOICE')[i - 1]
+        divider = 'border-top:3px solid #80003d;' if i > 1 else ''
         sections.append(
-            '<section style="border-top:3px solid #80003d;padding:22px 4px;">'
+            f'<section style="{divider}padding:22px 4px;">'
             f'<p style="font-size:11px;letter-spacing:2px;font-weight:bold;color:#80003d;margin:0 0 6px;">{label}</p>'
             f'<h2>{i}. {h["wine_name"]}</h2>'
             f'<p style="font-size:14px;color:#655345;margin:0 0 8px;">{h["origin"]} &middot; {display_type}</p>'
