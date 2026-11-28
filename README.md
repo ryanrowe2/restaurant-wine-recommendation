@@ -1,67 +1,186 @@
-# Restaurant Wine Recommendation Reference
+# Restaurant Wine Recommendation
 
-**Problem and approach:** A restaurant recommendation must respect what the venue actually offers. This reference system selects from a trusted, venue-scoped catalog before producing customer-facing wine descriptions, and makes delivery recoverable.
+A Python backend application that generates personalized wine recommendations from restaurant-specific catalogs using preference-based ranking, structured AI selection, catalog validation and reliable automated email delivery.
 
-**What to inspect first:** The request-lifecycle diagram and [architecture at a glance](#architecture-at-a-glance) explain the complete path; [run locally](#run-locally) demonstrates it.
+An independent synthetic reference inspired by professional recommendation system development.
 
-**Scope:** Synthetic public reference inspired by professional recommendation work; not the original employer application or a production deployment.
+## Product Demonstration
 
-**Review route:** [Architecture](#architecture-at-a-glance) → [code and evidence](#explore-the-code-and-evidence) → [local demonstration](#run-locally) → [publication boundary](#publication-boundary).
+The offline demonstration generates three recommendations from a synthetic restaurant catalog for a customer requesting dry red wine with bold and spice characteristics, served by the glass and paired with red meat.
 
-![Reference request lifecycle](diagrams/request-lifecycle.svg)
+**Example recommendation output** (the `recommendations` array):
 
-## Architecture at a glance
-
-1. Authenticate and validate an incoming form/webhook request and bind it to a trusted venue.
-2. Read a venue-scoped catalog and select eligible inventory with bounded preference fallback.
-3. Validate model-selected wine identifiers against the catalog; assemble **descriptions locally** from trusted facts.
-4. Use a durable outbox with lease fencing, admission checks and reconciled provider outcomes.
-5. Render safe HTML and submit through an injectable email transport adapter.
-
-The example includes SQLite persistence, an optional PostgreSQL schema/migration path, Typeform-style signed requests, an OpenAI-style model adapter and Postmark-style delivery adapter. Provider endpoints are not contacted by the offline tests.
-
-## Review the implementation
-
-| Engineering decision | Source to inspect |
-|---|---|
-| Authenticate and persist incoming requests before processing | [Webhook](examples/webhook.py) · [WSGI application](examples/webapp.py) |
-| Select eligible catalog items and validate model-selected IDs | [Recommendation pipeline](examples/pipeline.py) · [Catalog store](examples/catalog_store.py) |
-| Recover safely from uncertain delivery outcomes | [Delivery state](examples/delivery.py) · [Queue worker](examples/worker.py) |
-| Test integrations without credentials or live provider traffic | [Provider contract tests](examples/tests/test_provider_contracts.py) · [Reference guide](examples/README.md) |
-
-## Explore the code and evidence
-
-- [Product contract](docs/product-contract.md), [runtime architecture](docs/runtime-architecture.md), [data model](diagrams/data-model.svg), [recommendation fallback](diagrams/recommendation-fallback.svg)
-- [Catalog ingestion](docs/catalog-ingestion.md), [candidate retrieval and ranking](docs/candidate-retrieval-and-ranking.md), [webhook and email delivery](docs/webhook-and-email-delivery.md)
-- [Public evidence map](docs/evidence-map.md), [verification and tradeoffs](docs/verification-and-tradeoffs.md)
-- [Reference implementation guide](examples/README.md), [release acceptance policy](docs/release-acceptance.md)
-- [Attribution and rights review](ATTRIBUTION.md), [copyright terms](LICENSE)
-
-## Run locally
-
-```bash
-python examples/pipeline.py
-python -B -W error::ResourceWarning -m unittest discover -s examples/tests -q
-python -B scripts/release_gate.py
+```json
+[
+  {
+    "wine_id": "a01",
+    "wine_name": "Juniper Ridge",
+    "pronunciation": "JOON-ih-per rij",
+    "origin": "Imaginary Valley",
+    "type": "red blend",
+    "description": "Your red meat pairing matches this wine. It matches your bold, spice preference."
+  },
+  {
+    "wine_id": "a02",
+    "wine_name": "Slate Orchard",
+    "pronunciation": "slayt OR-cherd",
+    "origin": "Imaginary Coast",
+    "type": "red blend",
+    "description": "Your red meat pairing matches this wine. It matches your bold preference."
+  },
+  {
+    "wine_id": "a03",
+    "wine_name": "Poppy Lantern",
+    "pronunciation": "POP-ee LAN-tern",
+    "origin": "Imaginary Foothills",
+    "type": "rosé",
+    "description": "This wine is available in the selected serving format. Catalog sweetness: semi-dry."
+  }
+]
 ```
 
-The frozen internal v18 source passed 323 unit tests and 32 archive checks before redaction. This **separate public preview** is rechecked independently, and its new SHA-256 and results must be consulted rather than assuming it is byte-identical to the frozen release. Live PostgreSQL, authenticated provider staging and production fault/load testing have **not** been certified.
+## Core Functionality
 
-**Publication status:** Public and branch-protected. Certified engineering baseline: `dc328b3f2d14acb1f8a0b59472c69d096f1832e1`, Git tree `e1b2f84fee8e1942f2a97e1d1aefbf4eeef05b6d`, 100 tracked files. [Hosted CI](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/43330352366) passed Python 3.10, 3.12 and 3.14: 325 tests executed, one optional skip, 86% branch coverage. Subsequent presentation edits have their own Git commit identity.
+- **Webhook ingestion:** Authenticated form submissions, input validation and trusted restaurant identification.
+- **Catalog management:** Restaurant-specific inventory, transactional updates and serving-format filtering.
+- **Recommendation engine:** Preference-based ranking, meal pairing and progressive fallback.
+- **AI integration:** Structured wine selection, catalog validation and deterministic fallback.
+- **Automated email delivery:** HTML rendering, persistent delivery queues, controlled retries and reconciliation.
+- **Operational reliability:** Duplicate-request protection, concurrent worker safeguards, health monitoring and data retention controls.
 
-## Engineering closure and documentation history
+## Technology Stack
 
-The documentation paths below are deliberately retained for navigational continuity. Original private-source narratives, historical employer implementation details, issue discovery chronology and internal snapshots have been withheld from this publication preview. The source, tests and documented *reference* architecture remain reviewable. Refer to the separately held internal archive for historical evidence under authorized review.
+| Component | Technologies |
+|---|---|
+| Backend | Python, WSGI, Waitress |
+| Database | SQLite, PostgreSQL, Psycopg2, SQL |
+| AI integration | OpenAI API, structured outputs, JSON Schema |
+| Webhook ingestion | Typeform, HMAC authentication |
+| Email delivery | Postmark API, HTML |
+| Testing and CI | unittest, GitHub Actions |
+| Data formats | JSON, CSV |
 
-- [Current v18 release closure](docs/v18-seven-finding-release-closure.md)
-- [historical v13 remediation](docs/v13-five-finding-remediation.md), [historical v14 remediation](docs/v14-four-finding-remediation.md), [historical v15 remediation](docs/v15-five-finding-remediation.md)
-- [historical v11 remediation](docs/v11-six-finding-remediation.md), [Historical v16 remediation](docs/v16-eight-finding-remediation.md), [v17 consolidated remediation record](docs/v17-consolidated-remediation.md)
-- [Historical v9 release hardening](docs/v9-independent-four-remediation.md), [v7 security and reliability repair report](docs/v7-security-remediation.md), [v5 repair verification](docs/v5-remediation-status.md), [v4 repair verification](docs/v4-remediation-status.md), [v3 remediation status](docs/v3-remediation-status.md)
+PostgreSQL and Waitress are optional integrations.
 
-### Historical v7 release controls
+## System Architecture
 
-The reference archive scanner checks forbidden paths, sensitive tokens and ZIP structure. Publication of this independent synthetic reference was expressly authorized by the owner and completed. The scanner remains an offline control; it does not grant IP or distribution rights.
+The application separates authenticated HTTP ingestion from asynchronous recommendation processing and email delivery through a persistent outbox.
 
-## Publication boundary
+### Request Lifecycle
 
-No original employer records, nonpublic filenames, exact historical inventory figures, deployment topology or employer-derived vulnerability notes are published in this preview's documentation. This is an *independent example*, not a claim that a commercial system was fixed, operated or validated. The owner supplied publication authorization for this synthetic reference. Original-source confidentiality and third-party rights remain intact; publication does not authorize disclosure of private historical material.
+![Request lifecycle](diagrams/request-lifecycle.svg)
+
+Accepted requests are persisted before acknowledgment. Independent workers retrieve eligible inventory, generate validated recommendations and manage delivery state.
+
+### Data Model
+
+![Data model](diagrams/data-model.svg)
+
+Composite catalog identities preserve restaurant-level inventory isolation, while transactional persistence maintains catalog integrity and delivery history.
+
+### Recommendation Pipeline
+
+![Recommendation fallback](diagrams/recommendation-fallback.svg)
+
+Deterministic candidate selection constrains AI selections to eligible catalog records.
+
+## Quick Start
+
+**Requirements:** Git and Python 3.10 or newer. No external dependencies or API credentials are required for the offline demonstration.
+
+### Clone and run
+
+```bash
+git clone https://github.com/ryanrowe2/restaurant-wine-recommendation-reference.git
+cd restaurant-wine-recommendation-reference
+python examples/pipeline.py
+```
+
+### Run the automated tests
+
+```bash
+python -B -W error::ResourceWarning -m unittest discover -s examples/tests -q
+```
+
+### Optional integration dependencies
+
+```bash
+python -m pip install -r requirements-integration.txt
+```
+
+See the [integration guide](examples/README.md) for database configuration, provider credentials, WSGI server setup and worker execution.
+
+## Recommendation Algorithm and Catalog Engineering
+
+### Candidate Selection and Ranking
+
+- Enforces restaurant and serving-format eligibility throughout candidate selection.
+- Progressively relaxes characteristic, sweetness and category preferences until sufficient eligible inventory is found.
+- Ranks candidates by fallback priority, meal compatibility, characteristic overlap and deterministic identifier ordering.
+- Selects three distinct recommendations from up to 12 candidates when inventory permits; otherwise the configured worker sends an availability notice.
+
+### Database Engineering
+
+- Validates catalog schemas, composite identities, normalized attributes and bounded input.
+- Performs atomic inventory replacement with transactional readback verification.
+- Enforces data integrity through database constraints, indexes and validation triggers.
+- Implements an optional PostgreSQL adapter with nine version-tracked migrations, concurrency controls, stable identity mapping and preservation of reviewed catalog attributes.
+
+## AI Integration and Email Delivery
+
+### AI Integration
+
+- Constrains OpenAI structured outputs to eligible catalog wine identifiers using dynamically generated JSON Schema.
+- Validates response structure, identifier uniqueness, catalog membership and fallback priority.
+- Constructs factual descriptions locally and provides deterministic recommendations when model selection fails.
+
+### Email Delivery
+
+- Generates escaped HTML emails with recipient validation and event correlation.
+- Uses a durable outbox with duplicate-request protection, worker leases and attempt fencing.
+- Implements bounded retries with exponential backoff and provider-aware retry scheduling.
+- Holds uncertain submissions for reconciliation rather than risking duplicate delivery, with authenticated provider receipt verification.
+
+## Testing and Engineering Quality
+
+GitHub Actions verifies 325 test cases (324 passed, one skipped) and 85–86% branch-enabled coverage across Python 3.10, 3.12 and 3.14.
+
+**Test coverage includes:**
+
+- Recommendation correctness and restaurant-level isolation.
+- Catalog integrity and transactional persistence.
+- Webhook authentication and input security.
+- Provider contracts, concurrent processing and delivery recovery.
+
+Continuous integration verifies the exact tracked release artifact through automated tests, security scanning, documentation validation, regression evidence and minimum coverage requirements. External provider interactions are tested using simulated HTTP responses.
+
+[View CI results](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions)
+
+## Project Background
+
+This independently authored reference uses fictional data and excludes confidential commercial materials. It is not the original employer application or a production deployment. Commercial confidentiality and third-party intellectual property rights remain protected. See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md) for copyright, usage terms and attribution.
+
+## Documentation
+
+- [Product contract](docs/product-contract.md)
+- [Runtime architecture](docs/runtime-architecture.md)
+- [Catalog ingestion](docs/catalog-ingestion.md)
+- [Candidate retrieval and ranking](docs/candidate-retrieval-and-ranking.md)
+- [Webhook and email delivery](docs/webhook-and-email-delivery.md)
+- [Engineering evidence](docs/evidence-map.md)
+- [Verification and design tradeoffs](docs/verification-and-tradeoffs.md)
+- [Release acceptance](docs/release-acceptance.md)
+- [Integration guide](examples/README.md)
+
+<details>
+<summary>Historical Engineering Records</summary>
+
+- [Historical v7 release controls](docs/v7-security-remediation.md)
+- [historical v11 remediation](docs/v11-six-finding-remediation.md)
+- [historical v13 remediation](docs/v13-five-finding-remediation.md)
+- [historical v14 remediation](docs/v14-four-finding-remediation.md)
+- [historical v15 remediation](docs/v15-five-finding-remediation.md)
+- [Historical v16 remediation](docs/v16-eight-finding-remediation.md)
+- [v17 consolidated remediation record](docs/v17-consolidated-remediation.md)
+
+</details>
