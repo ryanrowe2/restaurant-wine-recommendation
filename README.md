@@ -1,10 +1,32 @@
 # Restaurant Wine Recommendation
 
-A Python backend application that generates personalized wine recommendations from restaurant-specific catalogs using preference-based ranking, structured AI selection, catalog validation and reliable automated email delivery.
+A full-stack Python application that generates personalized wine recommendations from restaurant-specific catalogs using preference-based ranking, structured AI selection, catalog validation and reliable automated email delivery.
 
 An independent synthetic reference inspired by professional recommendation system development.
 
+![Interactive wine recommendation application showing personalized results](docs/screenshots/recommendation-demo.png)
+
 ## Product Demonstration
+
+### Interactive browser demo
+
+Run the credential-free, local web application from the repository root:
+
+```bash
+python examples/demo.py
+```
+
+Open `http://127.0.0.1:8000` in your browser. Choose a fictional restaurant, wine preferences, serving format and meal pairing to generate actual catalog-validated recommendations. Inspect the ranking trace and preview the same HTML email template used by the delivery adapter. The demo uses the deterministic recommendation engine without live model calls, accounts, email sending or external assets.
+
+
+### Recommendation email
+
+The same catalog-validated recommendations are rendered into a responsive HTML email using the shared delivery template.
+
+![Rendered wine recommendation email](docs/screenshots/recommendation-email.png)
+
+<details>
+<summary>Example JSON output</summary>
 
 The offline demonstration generates three recommendations from a synthetic restaurant catalog for a customer requesting dry red wine with bold and spice characteristics, served by the glass and paired with red meat.
 
@@ -39,7 +61,11 @@ The offline demonstration generates three recommendations from a synthetic resta
 ]
 ```
 
+</details>
+
 ## Core Functionality
+
+- **Interactive frontend:** Responsive preference forms, ranked results, ranking trace and rendered email preview.
 
 - **Webhook ingestion:** Authenticated form submissions, input validation and trusted restaurant identification.
 - **Catalog management:** Restaurant-specific inventory, transactional updates and serving-format filtering.
@@ -52,6 +78,7 @@ The offline demonstration generates three recommendations from a synthetic resta
 
 | Component | Technologies |
 |---|---|
+| Frontend | Responsive HTML, CSS, server-rendered forms |
 | Backend | Python, WSGI, Waitress |
 | Database | SQLite, PostgreSQL, Psycopg2, SQL |
 | AI integration | OpenAI API, structured outputs, JSON Schema |
@@ -93,8 +120,10 @@ Deterministic candidate selection constrains AI selections to eligible catalog r
 ```bash
 git clone https://github.com/ryanrowe2/restaurant-wine-recommendation-reference.git
 cd restaurant-wine-recommendation-reference
-python examples/pipeline.py
+python examples/demo.py
 ```
+
+Open `http://127.0.0.1:8000` to use the application. For JSON-only output, run `python examples/pipeline.py`.
 
 ### Run the automated tests
 
@@ -143,7 +172,7 @@ See the [integration guide](examples/README.md) for database configuration, prov
 
 ## Testing and Engineering Quality
 
-GitHub Actions verifies 325 test cases (324 passed, one skipped) and 85–86% branch-enabled coverage across Python 3.10, 3.12 and 3.14.
+The published pre-frontend baseline verified 325 test cases (324 passed, one skipped) and 85–86% branch-enabled coverage across Python 3.10, 3.12 and 3.14. The frontend adds offline WSGI and email-rendering regression tests; see the linked CI results for the latest verification.
 
 **Test coverage includes:**
 

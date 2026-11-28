@@ -1,6 +1,5 @@
 """Isolated production service adapters. HTTP is mocked in offline tests."""
 from __future__ import annotations
-import html
 from copy import deepcopy
 import json
 import math
@@ -12,6 +11,7 @@ from urllib.parse import urlsplit,quote
 from typing import Callable
 from pipeline import ContractError,InputError,Selection,Preferences,REQUIRED_FIELDS,validate_recommendation_contract,validate_selection_priority
 from delivery import KnownNotAccepted,PermanentProviderReject,SubmissionUncertain,normalize_recipient
+from email_render import render_email
 
 class _RejectRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
@@ -25,24 +25,6 @@ MODEL_OUTPUT_SCHEMA={
    'type':'object','additionalProperties':False,'required':['wine_id'],
    'properties':{'wine_id':{'type':'string'}}}}}
 }
-
-def render_email(recs:list[dict[str,str]])->str:
-    """Minimal accessible HTML with all dynamic content escaped."""
-    if len(recs)==0:
-        return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wine recommendation update</title></head>'
-                '<body><main><h1>Wine recommendation update</h1><p>We could not find three eligible wines at this venue for your selection. No recommendations have been invented.</p>'
-                '<p>Please ask the restaurant for an updated wine list or speak to the staff.</p></main></body></html>')
-    if len(recs)!=3 or any(not isinstance(rec,dict) or set(rec)!=set(REQUIRED_FIELDS) for rec in recs):
-        raise ContractError('Only verified three-item recommendations may be rendered')
-    body=[]
-    for i,rec in enumerate(recs,1):
-        for k in REQUIRED_FIELDS:
-            if not isinstance(rec[k],str):raise ContractError('Invalid email field')
-        h=lambda name:html.escape(rec[name],quote=True)
-        display_type=html.escape(' '.join(word.capitalize() for word in rec['type'].replace('_',' ').split()),quote=True)
-        body.append(f'<section><h2>{i}. {h("wine_name")}</h2><p>{h("origin")} · {display_type}</p><p>Pronunciation: {h("pronunciation")}</p><p>{h("description")}</p></section>')
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Wine suggestions</title></head><body><main><h1>Your wine suggestions</h1>'+''.join(body)+'</main></body></html>')
 
 def _post_json(url:str,headers:dict[str,str],payload:dict,timeout:float=15.,*,opener=None)->dict:
     host=urlsplit(url)

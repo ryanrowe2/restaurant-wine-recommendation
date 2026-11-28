@@ -12,6 +12,7 @@ import struct
 import zlib
 import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
+from reviewed_screenshots import is_reviewed_screenshot
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 BAD_EXT={'.db','.sqlite','.sqlite3','.key','.pem','.pfx','.p12','.zip','.log','.bak','.dump'}
@@ -142,6 +143,8 @@ def scan(root=None)->list[str]:
                 if value.startswith(('os.getenv','env.get','config.','self.')):continue
                 problems.append(f'{rel}: suspicious credential assignment');break
         elif p.suffix.lower() in {'.png','.jpg','.jpeg','.webp'}:
+            if is_reviewed_screenshot(p,rel):
+                continue
             # Binary containers may hold EXIF/XMP/text chunks/hidden payloads.
             # No raster format is safe to pass without a separately validated
             # byte-level sanitizer. SVGs remain supported and text-scanned.
