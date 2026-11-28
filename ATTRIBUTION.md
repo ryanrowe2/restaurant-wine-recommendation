@@ -1,11 +1,9 @@
-# Attribution and public-preview material boundaries
+# Attribution
 
-**Project:** Restaurant Wine Recommendation Reference — independent synthetic portfolio example.
+**Project:** Restaurant Wine Recommendation — independent full-stack reference inspired by professional recommendation system development.
 
-**Materials:** This published reference presents illustrative Python source, tests, fictional inventory and generic design diagrams. It does not identify or describe the private source, historical deployment, customer records, source exports, internal planning materials or commercial architecture of a prior organization.
+**Materials:** The repository contains independently implemented software, fictional inventory, automated tests, architecture diagrams, frontend and email templates, and application screenshots. Confidential commercial materials, customer records and original proprietary assets are excluded.
 
-**Authorship and ownership:** This package is represented as independently authored and was publicly released under the owner’s express authorization. That owner-provided authorization is not an independent legal determination of assignment, confidentiality or third-party rights. Neither the reference code nor its present packaging constitutes a waiver of any third-party rights.
+**Authorship and rights:** Publication was expressly authorized by the owner. Applicable assignment terms, confidentiality obligations and third-party intellectual property rights remain protected. Copyright and usage terms are provided in LICENSE.
 
-**Technology references:** Python, PostgreSQL, Typeform, OpenAI, Postmark, Flask and Waitress are mentioned only to identify general technology and interfaces; no endorsement or official affiliation is claimed. The fictional test data is not derived from customer inventories.
-
-**Disclosure status:** PUBLICATION AUTHORIZED AND COMPLETED for this independent synthetic reference. Private historical evidence and the full source-to-preview diff remain outside the public repository; this authorization does not extend to those materials.
+**Technology references:** Python, SQLite, PostgreSQL, WSGI, Waitress, Typeform, OpenAI and Postmark are referenced for technical identification. No endorsement or official affiliation is claimed.
