@@ -123,6 +123,16 @@ class EmailRendererTests(unittest.TestCase):
         for i,record in enumerate(self.records,1):
             self.assertIn(f'<h2>{i}. {record["wine_name"]}</h2>',body)
             for key in ('origin','pronunciation','description'): self.assertIn(record[key],body)
+    def test_email_dividers_and_balanced_body_padding(self):
+        elements = Parser(render_email(self.records)).elements
+        sections = [attrs['style'] for tag, attrs in elements if tag == 'section']
+        self.assertEqual(sections, [
+            'padding:22px 4px;',
+            'border-top:3px solid #80003d;padding:22px 4px;',
+            'border-top:3px solid #80003d;padding:22px 4px;',
+        ])
+        self.assertIn(('td', {'style': 'padding:8px 26px;'}), elements)
+        self.assertTrue(any(tag == 'td' and attrs.get('style', '').startswith('border-top:4px solid #80003d;') for tag, attrs in elements))
     def test_notice(self):
         body=render_email([]);self.assertIn('could not find three eligible wines',body.lower());self.assertNotIn('<h2>',body)
     def test_bad_counts(self):
