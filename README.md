@@ -20,6 +20,15 @@
 
 The example includes SQLite persistence, an optional PostgreSQL schema/migration path, Typeform-style signed requests, an OpenAI-style model adapter and Postmark-style delivery adapter. Provider endpoints are not contacted by the offline tests.
 
+## Review the implementation
+
+| Engineering decision | Source to inspect |
+|---|---|
+| Authenticate and persist incoming requests before processing | [Webhook](examples/webhook.py) · [WSGI application](examples/webapp.py) |
+| Select eligible catalog items and validate model-selected IDs | [Recommendation pipeline](examples/pipeline.py) · [Catalog store](examples/catalog_store.py) |
+| Recover safely from uncertain delivery outcomes | [Delivery state](examples/delivery.py) · [Queue worker](examples/worker.py) |
+| Test integrations without credentials or live provider traffic | [Provider contract tests](examples/tests/test_provider_contracts.py) · [Reference guide](examples/README.md) |
+
 ## Explore the code and evidence
 
 - [Product contract](docs/product-contract.md), [runtime architecture](docs/runtime-architecture.md), [data model](diagrams/data-model.svg), [recommendation fallback](diagrams/recommendation-fallback.svg)
