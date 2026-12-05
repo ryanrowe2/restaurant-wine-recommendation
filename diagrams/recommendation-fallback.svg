@@ -1,21 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="title desc">
-<title id="title">Synthetic selection and fallback</title>
-<desc id="desc">Reference-only bounded venue-specific candidate selection.</desc>
-<rect width="960" height="245" fill="#0c192c"/>
-<text x="24" y="45" fill="#e7f0fd" font-size="21" font-family="Arial,sans-serif">Synthetic selection and fallback</text>
-<rect x="24" y="82" width="216" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="132" y="122" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="17">Preferences</text>
-<text x="132" y="151" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="13">Normalized input</text>
-<path d="M240 139 H256" stroke="#79c9bb" stroke-width="3"/>
-<rect x="258" y="82" width="216" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="366" y="122" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="17">Eligibility</text>
-<text x="366" y="151" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="13">Venue inventory</text>
-<path d="M474 139 H490" stroke="#79c9bb" stroke-width="3"/>
-<rect x="492" y="82" width="216" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="600" y="122" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="17">Fallback</text>
-<text x="600" y="151" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="13">Optional criteria</text>
-<path d="M708 139 H724" stroke="#79c9bb" stroke-width="3"/>
-<rect x="726" y="82" width="216" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="834" y="122" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="17">Validation</text>
-<text x="834" y="151" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="13">Trusted wine IDs</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-labelledby="title desc">
+<title id="title">How the recommendation search broadens</title><desc id="desc">Keep restaurant and serving format fixed; within each category try requested, adjacent and unrestricted sweetness and all, some or no required taste tags. Stop after enough candidates; rank and optionally select with the model.</desc>
+<rect width="960" height="330" fill="#0c192c"/>
+<text x="24" y="38" fill="#e7f0fd" font-size="21" font-family="Arial,sans-serif">How the recommendation search broadens</text>
+<path d="M242 116 H273 M268 111 L273 116 L268 121" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M491 116 H522 M517 111 L522 116 L517 121" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M716 116 H746 M741 111 L746 116 L741 121" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M382 162 V222 M377 217 L382 222 L387 217" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M619 162 V192 H382" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M841 162 V192 H619" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M491 261 H522 M517 256 L522 261 L517 266" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M716 261 H746 M741 256 L746 261 L741 266" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="70" width="218" height="92" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="133" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Eligible inventory</text>
+<text x="133" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Restaurant + serving format</text>
+<text x="133" y="133" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Never broaden these</text>
+<rect x="273" y="70" width="218" height="92" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="382" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Requested category</text>
+<text x="382" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Requested sweetness first</text>
+<text x="382" y="133" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">All tags, any tags, no tags</text>
+<rect x="522" y="70" width="194" height="92" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="619" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Broaden sweetness</text>
+<text x="619" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Adjacent, then any</text>
+<text x="619" y="133" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Repeat tag search</text>
+<rect x="746" y="70" width="190" height="92" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="841" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Broaden category</text>
+<text x="841" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Only if needed</text>
+<text x="841" y="133" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Repeat sweetness search</text>
+<rect x="273" y="222" width="218" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="382" y="247" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Rank candidates</text>
+<text x="382" y="266" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Stage, meal, tags, ID</text>
+<rect x="522" y="222" width="194" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="619" y="247" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Optional AI selection</text>
+<text x="619" y="266" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Up to 12 candidate IDs</text>
+<rect x="746" y="222" width="190" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="841" y="247" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Three recommendations</text>
+<text x="841" y="266" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Or availability notice</text>
 </svg>
