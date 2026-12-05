@@ -2,7 +2,7 @@
 
 ## Completed publication
 
-**Publication status:** Public and branch-protected. Certified engineering baseline: `dc328b3f2d14acb1f8a0b59472c69d096f1832e1`, Git tree `e1b2f84fee8e1942f2a97e1d1aefbf4eeef05b6d`, 100 tracked files. [Hosted CI](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/43330352366) passed Python 3.10, 3.12 and 3.14: 325 tests executed, one optional skip, 86% branch coverage. Subsequent presentation edits have their own Git commit identity.
+**Publication status:** Public and branch-protected. Certified engineering baseline: `dc328b3f2d14acb1f8a0b59472c69d096f1832e1`, Git tree `e1b2f84fee8e1942f2a97e1d1aefbf4eeef05b6d`, 100 tracked files. [Hosted CI](https://github.com/ryanrowe2/restaurant-wine-recommendation/actions/runs/43330352366) passed Python 3.10, 3.12 and 3.14: 325 tests executed, one optional skip, 86% branch coverage. Subsequent presentation edits have their own Git commit identity.
 
 The owner expressly authorized the published synthetic reference. Publication and hosted CI are complete. The historical offline gate behavior and review policy below are preserved: its `publication_ready=false` result is not the current publication status and does not reverse the separate owner authorization. Original private-source evidence remains withheld.
 
@@ -44,7 +44,7 @@ The `quality/issue_register.json` file holds the current issue statuses. The imm
 |---|---|
 | Disposable PostgreSQL integration (**production integration claim**) | Actual supported PostgreSQL instance, schema migrations, rollback, alias/metadata preservation and concurrent updates; sanitized execution log |
 | Provider staging (**production integration claim**) | Authorized Typeform signed event, supported OpenAI strict JSON schema, Postmark acceptance/receipt/timeout, and recovery drills without real diner data |
-| Hosted GitHub CI (**completed**) | [Successful baseline workflow](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/43330352366), Python 3.10 / 3.12 / 3.14 |
+| Hosted GitHub CI (**completed**) | [Successful baseline workflow](https://github.com/ryanrowe2/restaurant-wine-recommendation/actions/runs/43330352366), Python 3.10 / 3.12 / 3.14 |
 | Operational readiness (**production deployment claim**) | Backups/restore, failure injection under worker concurrency, alert routing, data-retention/security controls and abuse budgets |
 | Portfolio publication (**completed**) | Owner-authorized synthetic reference published publicly; original-source material remains confidential |
 

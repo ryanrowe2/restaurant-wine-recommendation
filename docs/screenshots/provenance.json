@@ -2,7 +2,7 @@
   "capture_date_local": "2026-12-04",
   "timezone": "America/Los_Angeles",
   "source_commit": "88dfa0a2a84efd6e1bf163d3b77c53f36a3bd4ef",
-  "workflow_run": "https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/47494497413",
+  "workflow_run": "https://github.com/ryanrowe2/restaurant-wine-recommendation/actions/runs/47494497413",
   "artifact_id": 15922215589,
   "artifact_sha256": "983f68d30673f05b01b6e1e430c2db2149420ae54ed878c77c798c79bab3d6a8",
   "browser": "Chromium 156.0.8078.4",

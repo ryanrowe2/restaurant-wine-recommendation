@@ -10,7 +10,7 @@
 
 ## Published verification
 
-The December 4 baseline [hosted CI run](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/47454996276) passed Python 3.10, 3.12 and 3.14; Python 3.12 recorded 367 tests executed, one optional skip. Earlier engineering certification is recorded in [release acceptance](release-acceptance.md), including the 325-test baseline at commit `dc328b3f2d14acb1f8a0b59472c69d096f1832e1`. The frozen v18 internal archive recorded 323 passing tests and 32 acceptance checks with 86% branch coverage.
+The December 4 baseline [hosted CI run](https://github.com/ryanrowe2/restaurant-wine-recommendation/actions/runs/47454996276) passed Python 3.10, 3.12 and 3.14; Python 3.12 recorded 367 tests executed, one optional skip. Earlier engineering certification is recorded in [release acceptance](release-acceptance.md), including the 325-test baseline at commit `dc328b3f2d14acb1f8a0b59472c69d096f1832e1`. The frozen v18 internal archive recorded 323 passing tests and 32 acceptance checks with 86% branch coverage.
 
 ## Live integration work
 
