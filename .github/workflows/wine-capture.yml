@@ -1,0 +1,97 @@
+name: Temporary wine demo screenshot capture
+on:
+  push:
+    branches: [palate-pal-explainability]
+    paths: ['.github/workflows/wine-capture.yml']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: '3.12'
+      - name: Install browser capture dependencies
+        run: |
+          python -m pip install playwright==1.64.1 Pillow
+          python -m playwright install --with-deps chromium
+      - name: Render and validate screenshots from local application
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import base64, hashlib, io, json, os, pathlib, struct, sys, threading, urllib.request
+          from wsgiref.simple_server import make_server
+          from PIL import Image
+          from playwright.sync_api import sync_playwright
+          sys.path.insert(0, 'examples')
+          from demo import create_app
+          from email_render import render_email
+          from pipeline import run_example
+          out=pathlib.Path('/tmp/wine-captures')
+          out.mkdir(exist_ok=True)
+          srv=make_server('127.0.0.1',0,create_app())
+          threading.Thread(target=srv.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{srv.server_port}/'
+          def capture(page,name):
+              page.screenshot(path=str(out/name),full_page=True)
+              assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True)
+              print('CHROMIUM', browser.version)
+              desktop=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
+              desktop.goto(url)
+              assert desktop.locator('.wine-card').count()==3
+              assert desktop.locator('.wine-card').nth(2).get_by_text('Alternative',exact=True).count()==1
+              capture(desktop,'recommendation-demo.png')
+              desktop.get_by_text('How these wines were selected',exact=True).click()
+              assert desktop.locator('.selection-steps li').count()==6
+              capture(desktop,'selection-explanation.png')
+              mobile=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1)
+              mobile.goto(url)
+              capture(mobile,'recommendation-mobile.png')
+              mobile.set_viewport_size({'width':320,'height':844})
+              assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+              email=browser.new_page(viewport={'width':760,'height':1000},device_scale_factor=1)
+              email.set_content(render_email(run_example()['recommendations']))
+              capture(email,'recommendation-email.png')
+              email.set_content(render_email([]))
+              capture(email,'availability-email.png')
+              desktop.locator('#venue').select_option('venue_sparse')
+              desktop.locator('button.submit').click()
+              assert desktop.locator('.wine-card').count()==0
+              assert 'We could not find three wines' in desktop.locator('.notice').inner_text()
+              browser.close()
+          srv.shutdown()
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}
+          manifest={}
+          for path in sorted(out.glob('*.png')):
+              with Image.open(path) as im:
+                  clean=im.convert('RGB')
+                  clean.save(path,format='PNG',optimize=True)
+              data=path.read_bytes()
+              assert len(data)<=2_000_000
+              off=8; chunks=[]
+              while off<len(data):
+                  length=struct.unpack('>I',data[off:off+4])[0]
+                  chunks.append(data[off+4:off+8].decode('ascii'))
+                  off+=12+length
+              assert off==len(data) and set(chunks)=={'IHDR','IDAT','IEND'}
+              sha=hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+              digest=hashlib.sha256(data).hexdigest()
+              req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/git/blobs',data=json.dumps({'content':base64.b64encode(data).decode(),'encoding':'base64'}).encode(),headers=headers,method='POST')
+              with urllib.request.urlopen(req) as response:
+                  assert json.load(response)['sha']==sha
+              manifest[path.name]={'git_blob':sha,'sha256':digest,'size':len(data)}
+              print('CAPTURE',path.name,sha,digest,len(data))
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wine-explainability-captures
+          path: /tmp/wine-captures/
+          if-no-files-found: error
