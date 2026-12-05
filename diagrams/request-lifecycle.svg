@@ -8,7 +8,7 @@
 <path d="M750 109 H768 M763 104 L768 109 L763 114" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M852 148 V202 M847 197 L852 202 L857 197" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M666 202 V148 M661 153 L666 148 L671 153" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M378 241 H560 V241 H582 M577 236 L582 241 L577 246" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
 <rect x="24" y="70" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
 <text x="108" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Questionnaire</text>
 <text x="108" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Taste, meal, email</text>
@@ -32,5 +32,5 @@
 <text x="852" y="246" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Submit via Postmark</text>
 <rect x="24" y="202" width="354" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
 <text x="201" y="227" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Local browser demo</text>
-<text x="201" y="246" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Rank directly; preview the shared email</text>
+<text x="201" y="246" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Sample CSV, local ranking, email preview</text>
 </svg>

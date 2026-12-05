@@ -37,3 +37,7 @@ Use a current UTC timestamp for a runnable request. The signature header is `Typ
 The worker then generates recommendations and submits the email. The webhook response is an acknowledgment rather than the recommendation payload. See [integration setup](../examples/README.md) and [ranking example](candidate-retrieval-and-ranking.md).
 
 The recommendation array has exactly three distinct catalog records, each with wine_id, wine_name, pronunciation, origin, type and description. See [JSON contract](../examples/recommendation_contract.json). The no-inventory email contains no wine cards.
+
+## Run the complete example locally
+
+From the repository root, run `python examples/offline_workflow.py`. It creates temporary SQLite stores, signs a sample questionnaire, calls the actual WSGI endpoint, processes the request using simulated OpenAI and Postmark HTTP responses, and prints the acknowledgment, selected IDs, recorded provider acceptance and rendered email. No external service is contacted.

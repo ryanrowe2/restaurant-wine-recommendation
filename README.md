@@ -152,6 +152,8 @@ A signed Typeform submission is translated to internal preferences such as:
 
 The actual HTTP endpoint is `POST /webhook/<form-alias>`. The configured binding determines the restaurant. A newly queued request returns HTTP 202 with `{"status":"queued"}`; the worker processes it asynchronously.
 
+Run `python examples/offline_workflow.py` to follow the signed submission, queued worker, simulated model response and rendered email locally.
+
 [Signed request and response walkthrough](docs/product-contract.md) · [Integration setup](examples/README.md)
 
 ## Technology stack
