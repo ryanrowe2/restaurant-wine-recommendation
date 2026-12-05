@@ -42,7 +42,16 @@ class FrontendDemoTests(unittest.TestCase):
     def test_default_matches_actual_example(self):
         status, _, body = self.request()
         self.assertEqual(status, '200 OK')
-        self.assertEqual(self.ids(body), [r['wine_id'] for r in run_example()['recommendations']])
+        recs=run_example()['recommendations']
+        self.assertEqual(self.ids(body), ['a01','a02','a03'])
+        self.assertEqual(self.ids(body), [r['wine_id'] for r in recs])
+        self.assertEqual([r['description'] for r in recs], [
+            'Pairs well with red meat and matches your preference for bold, spicy wines.',
+            'A bold wine that pairs well with red meat.',
+            'A semi-dry rosé available by the glass.',
+        ])
+        for record in recs:
+            self.assertIn(record['description'],body)
 
     def test_all_fields_present(self):
         _, _, body = self.request(); parsed=Parser(body)
@@ -77,7 +86,7 @@ class FrontendDemoTests(unittest.TestCase):
     def test_sparse_catalog_shows_notice(self):
         status, _, body=self.post(venue='venue_sparse')
         self.assertEqual(status,'200 OK');self.assertEqual(self.ids(body),[])
-        self.assertIn('No invented recommendations',body)
+        self.assertIn('We could not find three wines at this restaurant for your selected serving format.',body)
         self.assertIn('No recommendations have been invented',body)
 
     def test_unknown_venue_rejected(self): self.assertEqual(self.post(venue='other')[0],'400 Bad Request')

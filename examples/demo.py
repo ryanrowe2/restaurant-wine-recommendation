@@ -82,7 +82,7 @@ def fields(values):
 
 
 def email_panel(recs):
-    return '<details><summary>Email preview <span>· Actual rendered template</span></summary>' + f'<iframe class="email-frame" title="Recommendation email preview" sandbox srcdoc="{escape(render_email(recs), quote=True)}"></iframe></details>'
+    return '<details><summary>Email preview</summary>' + f'<iframe class="email-frame" title="Recommendation email preview" sandbox srcdoc="{escape(render_email(recs), quote=True)}"></iframe></details>'
 
 
 def page(values, catalog, *, error=None):
@@ -92,7 +92,7 @@ def page(values, catalog, *, error=None):
     try:
         recs, selection = recommend(values, catalog)
     except InsufficientCandidates:
-        return PAGE.substitute(form_fields=form, result_title='Not enough eligible wines', result_subtitle=escape(VENUES[values['venue']]), badge='', result_content='<div class="notice"><h3>No invented recommendations.</h3>We could not find three wines at this restaurant for your selected serving format. Try a different restaurant or format.</div>', extra=email_panel([]))
+        return PAGE.substitute(form_fields=form, result_title='Not enough eligible wines', result_subtitle=escape(VENUES[values['venue']]), badge='', result_content='<div class="notice">We could not find three wines at this restaurant for your selected serving format. Try a different restaurant or format.</div>', extra=email_panel([]))
     cards = []
     for i, rec in enumerate(recs, 1):
         h = {k: escape(v, quote=True) for k, v in rec.items()}
@@ -100,7 +100,7 @@ def page(values, catalog, *, error=None):
         cards.append(f'<article class="wine-card" data-wine-id="{h["wine_id"]}"><div class="rank" aria-hidden="true">0{i}</div><div><div class="label">{label}</div><h3>{h["wine_name"]}</h3><p class="meta">{h["origin"]} · {h["type"].capitalize()} · {h["pronunciation"]}</p><p class="desc">{h["description"]}</p></div></article>')
     trace = ''.join(f'<li>{escape(stage)}</li>' for stage in selection.stages_visited)
     extra = '<details><summary>How these matches were selected <span>· Engine trace</span></summary><p class="small">Restaurant and serving format stay fixed. Softer preferences are relaxed only as needed.</p><ol class="trace">'+trace+'</ol></details>'+email_panel(recs)
-    return PAGE.substitute(form_fields=form, result_title='Your wine matches are in.', result_subtitle=escape(VENUES[values['venue']])+' · Deterministic catalog ranking', badge='<span class="result-badge">3 verified matches</span>', result_content='<div class="result-list">'+''.join(cards)+'</div>', extra=extra)
+    return PAGE.substitute(form_fields=form, result_title='Your wine matches are in.', result_subtitle=escape(VENUES[values['venue']])+' · Deterministic catalog ranking', badge='<span class="result-badge">3 recommendations</span>', result_content='<div class="result-list">'+''.join(cards)+'</div>', extra=extra)
 
 
 def create_app(catalog=None):
