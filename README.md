@@ -135,8 +135,8 @@ A network timeout may occur after a provider has accepted the message. Holding u
 Requires Git and Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/ryanrowe2/restaurant-wine-recommendation-reference.git
-cd restaurant-wine-recommendation-reference
+git clone https://github.com/ryanrowe2/restaurant-wine-recommendation.git
+cd restaurant-wine-recommendation
 python examples/demo.py
 ```
 
@@ -176,7 +176,7 @@ python -B -W error::ResourceWarning -m unittest discover -s examples/tests -q
 
 The published December 4 baseline executed 367 tests with one optional skip in Python 3.12. All three Python CI jobs passed. The automated release gate checks the tracked archive, regression evidence, security and branch coverage. Provider adapters are exercised through simulated HTTP responses.
 
-[December 4 baseline CI](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/47454996276) · [Latest CI](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions) · [Release acceptance](docs/release-acceptance.md)
+[December 4 baseline CI](https://github.com/ryanrowe2/restaurant-wine-recommendation/actions/runs/47454996276) · [Latest CI](https://github.com/ryanrowe2/restaurant-wine-recommendation/actions) · [Release acceptance](docs/release-acceptance.md)
 
 ## Project background and documentation
 
