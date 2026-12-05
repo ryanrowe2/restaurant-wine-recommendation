@@ -1,7 +1,21 @@
-# Reference candidate retrieval and ranking
+# Candidate retrieval and ranking
 
-The standalone reference implementation filters candidates by authenticated venue scope, availability, serving format and taste preferences before model selection. Preference relaxation remains bounded and never relaxes venue identity. This is a new demonstration algorithm, not a disclosure of any historical employer's recommendation code.
+The recommendation engine takes a restaurant ID, a catalog and normalized preferences. Restaurant identity and serving format are eligibility rules throughout the search.
 
-The adapter requests catalog wine identifiers, validates the model's structured answer against eligible candidates, and assembles **descriptions locally** from catalog facts. A deterministic fallback provides bounded candidate selection when an external model is unavailable. No claim is made about real-world ranking quality, customer conversion or a commercial algorithm.
+## Worked example
 
-Executable evidence: `examples/pipeline.py`, `examples/providers.py`, `examples/recommendation_contract.json`, `examples/tests/test_preference_fallback.py` and `examples/tests/test_recommendation_contract.py`.
+Valley Table, red, dry, bold and spicy, by the glass, red meat: 11 total catalog records, six at the selected restaurant, four available by the glass. The first two stages discover Juniper Ridge and Slate Orchard. The engine then searches red/dry without required tags, red/semi-dry with all tags, with any tag, and without required tags. The sixth stage discovers Poppy Lantern. Its internal category is red and displayed type is rosé; see [catalog notes](catalog-ingestion.md). Copper Summit is excluded because it is bottle-only.
+
+| Priority tier (zero-based) | Selected wine | Shared taste tags | Meal match |
+|---|---|---|---|
+| 0 | Juniper Ridge | 2 | Yes |
+| 1 | Slate Orchard | 1 | Yes |
+| 5 | Poppy Lantern | 0 | No |
+
+## Search and ordering
+
+For the requested category, the engine tries the requested sweetness, adjacent sweetness (dry/semi-dry or sweet/semi-sweet), then unrestricted sweetness. At each step it tries all selected descriptors, any selected descriptor, then no required descriptors. If necessary it repeats with an unrestricted category. Duplicate stages are removed. With no selected descriptors only the unrestricted descriptor step is needed. Each wine keeps its earliest matching stage. The search stops after a complete stage finds at least three eligible wines. Sort by earliest stage, then meal match, then shared tag count, then wine ID. The demo returns the first three; the configured model path can consider up to 12 from the reached stages.
+
+The model returns three unique candidate IDs. It must retain wines from tiers stricter than the third-best tier, and cannot pick a wine from a later tier. Descriptions come from the catalog and a local template. If model selection fails, the worker uses the deterministic ranking.
+
+See [pipeline](../examples/pipeline.py), [provider adapter](../examples/providers.py), [output contract](../examples/recommendation_contract.json) and [fallback tests](../examples/tests/test_preference_fallback.py).
