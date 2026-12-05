@@ -19,3 +19,7 @@ The December 4 baseline [hosted CI run](https://github.com/ryanrowe2/restaurant-
 - X05: Production security, fault recovery and load checks.
 
 The offline suite exercises provider contracts with simulated HTTP responses. Provider acceptance is not a mailbox delivery measurement. See [attribution](../ATTRIBUTION.md) for publication scope and [release acceptance](release-acceptance.md) for the gate policy. Historical remediation records remain in this directory.
+
+### Historical v9 release hardening
+
+The current release acceptance policy is documented in [release acceptance](release-acceptance.md). The [historical v11 remediation record](v11-six-finding-remediation.md) remains available as a redacted navigation record.

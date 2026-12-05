@@ -59,6 +59,7 @@ jobs:
               email=browser.new_page(viewport={'width':760,'height':1000},device_scale_factor=1)
               email.set_content(render_email(run_example()['recommendations']))
               capture(email,'recommendation-email.png')
+              email.set_viewport_size({'width':760,'height':420})
               email.set_content(render_email([]))
               capture(email,'availability-email.png')
               desktop.locator('#venue').select_option('venue_sparse')
@@ -90,7 +91,11 @@ jobs:
               print('CAPTURE',path.name,sha,digest,len(data))
           (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
           PY
+      - name: Diagnostic regression output
+        if: always()
+        run: python -B -m unittest discover -s examples/tests -v
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
           name: wine-explainability-captures
           path: /tmp/wine-captures/
