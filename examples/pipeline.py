@@ -263,13 +263,35 @@ def create_deterministic_recommendations(selection:Selection,preferences:Prefere
     return output
 
 def _trusted_description(wine:Wine,preferences:Preferences)->str:
-    matched=[d for d in preferences.characteristics if d in wine.characteristics]
-    context=(f'Your {preferences.pairing.replace("_"," ")} pairing matches this wine.'
-             if preferences.pairing and preferences.pairing in wine.pairings
-             else 'This wine is available in the selected serving format.')
-    if matched:context+=' It matches your '+', '.join(matched[:12])+' preference.'
-    else:context+=f' Catalog sweetness: {wine.sweetness}.'
-    return context
+    matched=[d for d in preferences.characteristics if d in wine.characteristics][:12]
+    pairing=preferences.pairing.replace('_',' ') if preferences.pairing in wine.pairings else ''
+    adjectives={'bold':'bold','spice':'spicy','fruity':'fruity','floral':'floral',
+                'refreshing':'refreshing','light':'light','fresh':'fresh','rich':'rich'}
+    if preferences.serving_format=='glass' and wine.available_by_glass:
+        serving='by the glass'
+    elif preferences.serving_format=='bottle' and wine.available_by_bottle:
+        serving='by the bottle'
+    elif wine.available_by_glass and wine.available_by_bottle:
+        serving='by the glass or bottle'
+    else:
+        serving='by the glass' if wine.available_by_glass else 'by the bottle'
+    if matched and all(tag in adjectives for tag in matched):
+        words=[adjectives[tag] for tag in matched]
+        if pairing and len(words)==1:
+            return f'A {words[0]} wine that pairs well with {pairing}.'
+        preference=', '.join(words)
+        if pairing:
+            return f'Pairs well with {pairing} and matches your preference for {preference} wines.'
+        return f'Matches your preference for {preference} wines. Available {serving}.'
+    if matched:
+        notes=', '.join('berry notes' if tag=='berries' else tag.replace('_',' ') for tag in matched)
+        context=f'Pairs well with {pairing}.' if pairing else f'Available {serving}.'
+        return f'{context} Matching tasting notes: {notes}.'
+    wine_type=normalize_text(wine.type)
+    kind=wine_type if wine_type in ('red blend','white blend','rosé') else 'wine'
+    if pairing:
+        return f'A {wine.sweetness} {kind} that pairs well with {pairing}.'
+    return f'A {wine.sweetness} {kind} available {serving}.'
 
 def validate_recommendation_contract(recommendations:object,eligible:Iterable[Wine],restaurant_id:str|None=None,
                                      *,preferences:Preferences|None=None)->None:

@@ -2,7 +2,7 @@
 
 A full-stack Python application that generates personalized wine recommendations from restaurant-specific catalogs using preference-based ranking, structured AI selection, catalog validation and reliable automated email delivery.
 
-An independent synthetic reference inspired by professional recommendation system development.
+Based on my professional work developing restaurant wine recommendation systems.
 
 ![Interactive wine recommendation application showing personalized results](docs/screenshots/recommendation-demo.png)
 
@@ -40,7 +40,7 @@ The offline demonstration generates three recommendations from a synthetic resta
     "pronunciation": "JOON-ih-per rij",
     "origin": "Imaginary Valley",
     "type": "red blend",
-    "description": "Your red meat pairing matches this wine. It matches your bold, spice preference."
+    "description": "Pairs well with red meat and matches your preference for bold, spicy wines."
   },
   {
     "wine_id": "a02",
@@ -48,7 +48,7 @@ The offline demonstration generates three recommendations from a synthetic resta
     "pronunciation": "slayt OR-cherd",
     "origin": "Imaginary Coast",
     "type": "red blend",
-    "description": "Your red meat pairing matches this wine. It matches your bold preference."
+    "description": "A bold wine that pairs well with red meat."
   },
   {
     "wine_id": "a03",
@@ -56,7 +56,7 @@ The offline demonstration generates three recommendations from a synthetic resta
     "pronunciation": "POP-ee LAN-tern",
     "origin": "Imaginary Foothills",
     "type": "rosé",
-    "description": "This wine is available in the selected serving format. Catalog sweetness: semi-dry."
+    "description": "A semi-dry rosé available by the glass."
   }
 ]
 ```
@@ -187,7 +187,7 @@ Continuous integration verifies the exact tracked release artifact through autom
 
 ## Project Background
 
-This independently authored reference uses fictional data and excludes confidential commercial materials. It is not the original employer application or a production deployment. Commercial confidentiality and third-party intellectual property rights remain protected. See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md) for copyright, usage terms and attribution.
+Developed as a public reference implementation using a fictional restaurant wine catalog. See [LICENSE](LICENSE) and [ATTRIBUTION](ATTRIBUTION.md).
 
 ## Documentation
 
