@@ -15,8 +15,8 @@ def render_email(recs: list[dict[str, str]]) -> str:
     if not recs:
         return _TEMPLATE.substitute(
             title='Wine recommendation update', heading='Wine recommendation update',
-            intro='An availability update for your selection.',
-            sections='<p style="line-height:1.6;">We could not find three eligible wines at this venue for your selection. No recommendations have been invented.</p><p style="line-height:1.6;">Please ask the restaurant for an updated wine list or speak to the staff.</p>')
+            intro='A quick update on your wine recommendations.',
+            sections='<p style="line-height:1.6;">We could not find three wines available for your selection.</p><p style="line-height:1.6;">Please ask your server about other wines on the menu.</p>')
     sections = []
     for i, rec in enumerate(recs, 1):
         if not isinstance(rec, dict) or set(rec) != set(REQUIRED_FIELDS):
@@ -35,5 +35,5 @@ def render_email(recs: list[dict[str, str]]) -> str:
             f'<p style="font-size:13px;margin:0 0 10px;">Pronunciation: {h["pronunciation"]}</p>'
             f'<p style="font-size:15px;line-height:1.6;margin:0;">{h["description"]}</p></section>')
     return _TEMPLATE.substitute(title='Wine suggestions', heading='Your wine suggestions',
-                                intro='Three curated matches for your dining preferences.',
+                                intro='Three wines selected for your taste and meal.',
                                 sections=''.join(sections))
