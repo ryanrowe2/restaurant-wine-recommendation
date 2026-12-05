@@ -5,9 +5,11 @@ from pathlib import Path
 
 # Each pin corresponds to a visually reviewed, RGB re-encoded PNG containing
 # only IHDR, IDAT and IEND chunks. Any new screenshot requires fresh review.
+# Chromium 156.0.8078.4, rendered via local HTTP; source commit
+# e44a66baf31dc01aa9cfdf5bcba7fb9f541bdf1a, Actions run 47454115222, artifact 15903971520.
 REVIEWED_SCREENSHOTS = {
-    'docs/screenshots/recommendation-demo.png': '2d5b21f415f2ea9ff8fc430a2c4c95c2f43d8f52b10502e51c3bb23297b953d2',
-    'docs/screenshots/recommendation-email.png': '570dde327d2b1970ae26c06539ace86cf29312517f14c93c04a60ca7d5b40296',
+    'docs/screenshots/recommendation-demo.png': 'cbe3286a730eeb213d884233860bc5ce915383eb73a94c48115cbba9e9791595',
+    'docs/screenshots/recommendation-email.png': '1ff7940faa25769dbb25169b62638a760da2c9ffa5e3404609dab72fb1cbf41d',
  }
 
 def is_reviewed_screenshot(path: Path, relative_path: str) -> bool:
