@@ -1,0 +1,49 @@
+{
+  "capture_date_local": "2026-12-04",
+  "timezone": "America/Los_Angeles",
+  "source_commit": "88dfa0a2a84efd6e1bf163d3b77c53f36a3bd4ef",
+  "workflow_run": "https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/47494497413",
+  "artifact_id": 15922215589,
+  "artifact_sha256": "983f68d30673f05b01b6e1e430c2db2149420ae54ed878c77c798c79bab3d6a8",
+  "browser": "Chromium 156.0.8078.4",
+  "playwright": "1.64.1",
+  "desktop_viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "mobile_viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "email_viewport": {
+    "width": 760,
+    "height": 1000
+  },
+  "availability_viewport": {
+    "width": 760,
+    "height": 420
+  },
+  "capture_method": "Actual WSGI browser demo over loopback HTTP; email rendered with shared render_email function; RGB PNG re-encoding with only IHDR, IDAT and IEND chunks.",
+  "captures": {
+    "availability-email.png": {
+      "git_blob": "521761e9dd154ba87b317a13dfaea923975b8d0c",
+      "sha256": "b708b93b45a80334bf4405cbf7d5ef6c87455c60d58257158556485a95661d7b"
+    },
+    "recommendation-demo.png": {
+      "git_blob": "b0ec8b32c889033ec4a9456e1bf59ef949e0d004",
+      "sha256": "de8d787b1d19e1c455217b2f83ac0fe0eb38d2706b0038f7c7f57d59d53ddfd2"
+    },
+    "recommendation-email.png": {
+      "git_blob": "7a170a59f53e30c4b4c0e5bb354ffa94cfb734e7",
+      "sha256": "a2a3a02d3cc7c3f73385ff9594de1fea1bd5bbabbe94ff0da9dc3cd16ec7773d"
+    },
+    "recommendation-mobile.png": {
+      "git_blob": "0953337f4a5e772b879606907b4bc5c37217c40c",
+      "sha256": "09b078804ea1b794f06ffe0dbb7ae247b6b1382fb1b45e4a02f0895b00bbfaaa"
+    },
+    "selection-explanation.png": {
+      "git_blob": "42b87336d6579b973fb3d16b961d578e577a6cb2",
+      "sha256": "8386ac44216a92608069c09a4fcaa41b10d760617dad94a3163d0d79bce09dbf"
+    }
+  }
+}

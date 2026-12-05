@@ -1,36 +1,64 @@
 # Restaurant Wine Recommendation
 
-A full-stack Python application that generates personalized wine recommendations from restaurant-specific catalogs using preference-based ranking, structured AI selection, catalog validation and reliable automated email delivery.
+A restaurant guest answers a short questionnaire about their wine preferences, meal and preferred serving format. The application finds three wines from that restaurant's own wine list and prepares a personalized recommendation email.
 
-Based on my professional work developing restaurant wine recommendation systems.
+Built with Python, SQL, Typeform-compatible webhooks, OpenAI structured outputs and Postmark. This public reference implementation is based on my professional work developing restaurant wine recommendation systems.
+
+## Product demonstration
 
 ![Interactive wine recommendation application showing personalized results](docs/screenshots/recommendation-demo.png)
 
-## Product Demonstration
-
-### Interactive browser demo
-
-Run the credential-free, local web application from the repository root:
-
-```bash
-python examples/demo.py
-```
-
-Open `http://127.0.0.1:8000` in your browser. Choose a fictional restaurant, wine preferences, serving format and meal pairing to generate actual catalog-validated recommendations. Inspect the ranking trace and preview the same HTML email template used by the delivery adapter. The demo uses the deterministic recommendation engine without live model calls, accounts, email sending or external assets.
-
+Run `python examples/demo.py` from the repository root and open http://127.0.0.1:8000. Choose a restaurant and preferences, explore the recommendations, expand the selection explanation and preview the email. The browser demo uses the local ranking engine and a sample catalog.
 
 ### Recommendation email
 
-The same catalog-validated recommendations are rendered into a responsive HTML email using the shared delivery template.
-
 ![Rendered wine recommendation email](docs/screenshots/recommendation-email.png)
 
+The email preview uses the same HTML renderer as the Postmark adapter.
+
+[Expanded selection explanation](docs/screenshots/selection-explanation.png) · [Mobile view](docs/screenshots/recommendation-mobile.png) · [Availability email](docs/screenshots/availability-email.png)
+
+## How recommendations work
+
+The application first selects wines available at the guest's restaurant in the requested serving format. It searches for the closest taste matches, broadens preferences only when needed, and stops when it finds enough candidates.
+
+### Example: dinner at Valley Table
+
+The guest selects red, dry, bold and spicy wines by the glass to accompany red meat. The sample catalog contains 11 wines across three restaurants. Valley Table has six wines, four available by the glass. Copper Summit matches the taste and meal preferences but is available only by the bottle, so it is excluded.
+
+| Search step | Category | Sweetness | Taste characteristics | Newly selected wine |
+|---|---|---|---|---|
+| 1 | Red | Dry | All | Juniper Ridge |
+| 2 | Red | Dry | At least one | Slate Orchard |
+| 3 | Red | Dry | Unrestricted | — |
+| 4 | Red | Semi-dry | All | — |
+| 5 | Red | Semi-dry | At least one | — |
+| 6 | Red | Semi-dry | Unrestricted | Poppy Lantern |
+
+Juniper Ridge matches both taste characteristics and the meal. Slate Orchard matches bold and the meal. Poppy Lantern is a semi-dry alternative available by the glass. The catalog currently classifies Poppy Lantern as red while displaying its type as rosé; the example follows the existing catalog classification. See [catalog notes](docs/catalog-ingestion.md).
+
+The engine ranks wines first by the earliest selection stage, then by meal compatibility, number of shared taste characteristics and wine ID. If fewer than three eligible wines exist, the configured worker prepares an availability notice.
+
+![Recommendation search and fallback](diagrams/recommendation-fallback.svg)
+
+[Detailed ranking rules](docs/candidate-retrieval-and-ranking.md) · [Sample catalog](examples/synthetic_wines.csv) · [Ranking implementation](examples/pipeline.py)
+
+## AI-assisted selection
+
+The background worker can supply up to 12 eligible candidates to OpenAI. Python constructs a JSON Schema whose allowed wine IDs come from that candidate list. The model chooses and orders three IDs; the application checks their membership, uniqueness and selection priority.
+
+For example, the model could return:
+
+```json
+{"recommendations":[{"wine_id":"a01"},{"wine_id":"a02"},{"wine_id":"a03"}]}
+```
+
+Python retrieves the corresponding wine names, origins, pronunciations and types and constructs the descriptions from catalog attributes. When model selection fails, the local ranking supplies the recommendations. The browser demo uses that local path.
+
 <details>
-<summary>Example JSON output</summary>
+<summary>Example recommendation JSON</summary>
 
-The offline demonstration generates three recommendations from a synthetic restaurant catalog for a customer requesting dry red wine with bold and spice characteristics, served by the glass and paired with red meat.
-
-**Example recommendation output** (the `recommendations` array):
+The same Valley Table example produces the following recommendation array:
 
 ```json
 [
@@ -63,59 +91,48 @@ The offline demonstration generates three recommendations from a synthetic resta
 
 </details>
 
-## Core Functionality
-
-- **Interactive frontend:** Responsive preference forms, ranked results, ranking trace and rendered email preview.
-
-- **Webhook ingestion:** Authenticated form submissions, input validation and trusted restaurant identification.
-- **Catalog management:** Restaurant-specific inventory, transactional updates and serving-format filtering.
-- **Recommendation engine:** Preference-based ranking, meal pairing and progressive fallback.
-- **AI integration:** Structured wine selection, catalog validation and deterministic fallback.
-- **Automated email delivery:** HTML rendering, persistent delivery queues, controlled retries and reconciliation.
-- **Operational reliability:** Duplicate-request protection, concurrent worker safeguards, health monitoring and data retention controls.
-
-## Technology Stack
-
-| Component | Technologies |
-|---|---|
-| Frontend | Responsive HTML, CSS, server-rendered forms |
-| Backend | Python, WSGI, Waitress |
-| Database | SQLite, PostgreSQL, Psycopg2, SQL |
-| AI integration | OpenAI API, structured outputs, JSON Schema |
-| Webhook ingestion | Typeform, HMAC authentication |
-| Email delivery | Postmark API, HTML |
-| Testing and CI | unittest, GitHub Actions |
-| Data formats | JSON, CSV |
-
-PostgreSQL and Waitress are optional integrations.
-
-## System Architecture
-
-The application separates authenticated HTTP ingestion from asynchronous recommendation processing and email delivery through a persistent outbox.
-
-### Request Lifecycle
+## System architecture
 
 ![Request lifecycle](diagrams/request-lifecycle.svg)
 
-Accepted requests are persisted before acknowledgment. Independent workers retrieve eligible inventory, generate validated recommendations and manage delivery state.
+The Typeform-compatible webhook authenticates a completed questionnaire, resolves the restaurant from its configured form binding, saves the request and acknowledges it. An independent worker loads the restaurant catalog, generates recommendations and submits the rendered email. The local browser demo runs the ranking and email preview directly without provider credentials.
 
-### Data Model
+[Runtime architecture](docs/runtime-architecture.md) · [Product contract](docs/product-contract.md)
+
+## Catalog and database engineering
 
 ![Data model](diagrams/data-model.svg)
 
-Composite catalog identities preserve restaurant-level inventory isolation, while transactional persistence maintains catalog integrity and delivery history.
+A wine is identified by the combination of restaurant ID and wine ID. That keeps inventory scoped to the correct restaurant, even when two restaurants use the same wine ID.
 
-### Recommendation Pipeline
+| Restaurant ID | Wine ID | Wine |
+|---|---|---|
+| venue_a | a01 | Juniper Ridge |
+| venue_a | a02 | Slate Orchard |
+| venue_b | b01 | Tideglass |
 
-![Recommendation fallback](diagrams/recommendation-fallback.svg)
+SQLite stores the catalog and request state in separate configured database files. Catalog replacement is transactional, so readers see a complete inventory. The optional PostgreSQL catalog adapter includes nine versioned migrations and a workflow for preserving reviewed wine attributes and pairing information across imports.
 
-Deterministic candidate selection constrains AI selections to eligible catalog records.
+[Catalog ingestion and migrations](docs/catalog-ingestion.md)
 
-## Quick Start
+## Automated email delivery
 
-**Requirements:** Git and Python 3.10 or newer. No external dependencies or API credentials are required for the offline demonstration.
+Saving the request before acknowledging the webhook allows the worker to process it independently. Repeated delivery of the same form token is recognized rather than creating another request. Workers claim pending work for a limited period; an attempt identifier prevents an expired worker from changing a newer attempt's state.
 
-### Clone and run
+| Provider outcome | Next action |
+|---|---|
+| Confirmed acceptance | Save the provider message reference |
+| Confirmed rate limit | Schedule a bounded retry |
+| Permanent rejection | Record the failure |
+| Timeout or uncertain acceptance | Hold for reconciliation and check the provider receipt |
+
+A network timeout may occur after a provider has accepted the message. Holding uncertain submissions avoids automatically sending a second email. Provider acceptance records the handoff to Postmark; mailbox delivery is a later event.
+
+[Webhook and delivery lifecycle](docs/webhook-and-email-delivery.md)
+
+## Quick start
+
+Requires Git and Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/ryanrowe2/restaurant-wine-recommendation-reference.git
@@ -123,73 +140,47 @@ cd restaurant-wine-recommendation-reference
 python examples/demo.py
 ```
 
-Open `http://127.0.0.1:8000` to use the application. For JSON-only output, run `python examples/pipeline.py`.
+Open http://127.0.0.1:8000. To see the same recommendation example as JSON, run `python examples/pipeline.py`.
 
-### Run the automated tests
+### Webhook integration example
+
+A signed Typeform submission is translated to internal preferences such as:
+
+```json
+{"category":"red","sweetness":"dry","characteristics":["bold","spice"],"serving_format":"glass","pairing":"red_meat"}
+```
+
+The actual HTTP endpoint is `POST /webhook/<form-alias>`. The configured binding determines the restaurant. A newly queued request returns HTTP 202 with `{"status":"queued"}`; the worker processes it asynchronously.
+
+Run `python examples/offline_workflow.py` to follow the signed submission, queued worker, simulated model response and rendered email locally.
+
+[Signed request and response walkthrough](docs/product-contract.md) · [Integration setup](examples/README.md)
+
+## Technology stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | HTML, CSS, server-rendered forms |
+| Backend | Python, WSGI, optional Waitress |
+| Catalog | SQLite, optional PostgreSQL and Psycopg2 |
+| AI | OpenAI API, JSON Schema |
+| Webhooks | Typeform, HMAC |
+| Email | Postmark API, HTML |
+| Testing and CI | unittest, Coverage.py, GitHub Actions |
+
+## Testing and engineering quality
 
 ```bash
 python -B -W error::ResourceWarning -m unittest discover -s examples/tests -q
 ```
 
-### Optional integration dependencies
+The published December 4 baseline executed 367 tests with one optional skip in Python 3.12. All three Python CI jobs passed. The automated release gate checks the tracked archive, regression evidence, security and branch coverage. Provider adapters are exercised through simulated HTTP responses.
 
-```bash
-python -m pip install -r requirements-integration.txt
-```
+[December 4 baseline CI](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions/runs/47454996276) · [Latest CI](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions) · [Release acceptance](docs/release-acceptance.md)
 
-See the [integration guide](examples/README.md) for database configuration, provider credentials, WSGI server setup and worker execution.
+## Project background and documentation
 
-## Recommendation Algorithm and Catalog Engineering
-
-### Candidate Selection and Ranking
-
-- Enforces restaurant and serving-format eligibility throughout candidate selection.
-- Progressively relaxes characteristic, sweetness and category preferences until sufficient eligible inventory is found.
-- Ranks candidates by fallback priority, meal compatibility, characteristic overlap and deterministic identifier ordering.
-- Selects three distinct recommendations from up to 12 candidates when inventory permits; otherwise the configured worker sends an availability notice.
-
-### Database Engineering
-
-- Validates catalog schemas, composite identities, normalized attributes and bounded input.
-- Performs atomic inventory replacement with transactional readback verification.
-- Enforces data integrity through database constraints, indexes and validation triggers.
-- Implements an optional PostgreSQL adapter with nine version-tracked migrations, concurrency controls, stable identity mapping and preservation of reviewed catalog attributes.
-
-## AI Integration and Email Delivery
-
-### AI Integration
-
-- Constrains OpenAI structured outputs to eligible catalog wine identifiers using dynamically generated JSON Schema.
-- Validates response structure, identifier uniqueness, catalog membership and fallback priority.
-- Constructs factual descriptions locally and provides deterministic recommendations when model selection fails.
-
-### Email Delivery
-
-- Generates escaped HTML emails with recipient validation and event correlation.
-- Uses a durable outbox with duplicate-request protection, worker leases and attempt fencing.
-- Implements bounded retries with exponential backoff and provider-aware retry scheduling.
-- Holds uncertain submissions for reconciliation rather than risking duplicate delivery, with authenticated provider receipt verification.
-
-## Testing and Engineering Quality
-
-The published pre-frontend baseline verified 325 test cases (324 passed, one skipped) and 85–86% branch-enabled coverage across Python 3.10, 3.12 and 3.14. The frontend adds offline WSGI and email-rendering regression tests; see the linked CI results for the latest verification.
-
-**Test coverage includes:**
-
-- Recommendation correctness and restaurant-level isolation.
-- Catalog integrity and transactional persistence.
-- Webhook authentication and input security.
-- Provider contracts, concurrent processing and delivery recovery.
-
-Continuous integration verifies the exact tracked release artifact through automated tests, security scanning, documentation validation, regression evidence and minimum coverage requirements. External provider interactions are tested using simulated HTTP responses.
-
-[View CI results](https://github.com/ryanrowe2/restaurant-wine-recommendation-reference/actions)
-
-## Project Background
-
-Developed as a public reference implementation using a fictional restaurant wine catalog. See [LICENSE](LICENSE) and [ATTRIBUTION](ATTRIBUTION.md).
-
-## Documentation
+This independent reference uses fictional restaurant inventory. See [LICENSE](LICENSE) and [ATTRIBUTION](ATTRIBUTION.md) for the publication and usage terms.
 
 - [Product contract](docs/product-contract.md)
 - [Runtime architecture](docs/runtime-architecture.md)
@@ -202,7 +193,7 @@ Developed as a public reference implementation using a fictional restaurant wine
 - [Integration guide](examples/README.md)
 
 <details>
-<summary>Historical Engineering Records</summary>
+<summary>Historical engineering records</summary>
 
 - [Historical v7 release controls](docs/v7-security-remediation.md)
 - [historical v11 remediation](docs/v11-six-finding-remediation.md)

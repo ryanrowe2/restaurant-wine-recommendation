@@ -1,9 +1,18 @@
-# Reference webhook and email delivery semantics
+# Webhook and email delivery
 
-This synthetic architecture authenticates a signed Typeform-style webhook, validates a trusted form-to-venue mapping, and adds a canonical request to a durable SQLite queue. Worker claims carry lease and nonce fences. A submission with uncertain external acceptance remains in reconciliation rather than being blindly retried.
+The webhook verifies the Typeform signature, checks the configured form-to-restaurant binding and saves the normalized request before returning HTTP 202. A repeated form token is recognized by the event store. The worker polls pending requests, claims an attempt with a time-limited lease, and generates the recommendations from the appropriate restaurant catalog.
 
-The offline adapter verifies provider acceptance and recipient identity using simulated responses. Template rendering escapes user-controlled fields. This reference does not expose any prior organization's private endpoint logic, message templates, source vulnerabilities, or delivery metrics.
+## What happens when the provider responds?
 
-Implementation: `examples/webapp.py`, `examples/webhook.py`, `examples/delivery.py`, `examples/providers.py`, `examples/worker.py`. Relevant tests reside in `examples/tests/test_delivery.py`, `test_provider_contracts.py`, and `test_v18_seven_finding_closure.py`.
+| Outcome | Action |
+|---|---|
+| Accepted with matching recipient and message reference | Record provider acceptance |
+| Explicit rate limit | Retry after bounded backoff and provider guidance |
+| Permanent rejection | Record terminal failure |
+| Timeout, ambiguous response or lost submission lease | Hold for reconciliation |
 
-No provider-backed staging or real customer email delivery is claimed.
+Before submitting an email, the worker records that submission has begun. If a network timeout occurs after Postmark accepts it, automatic resending could duplicate the message. Reconciliation checks an authenticated provider receipt against the event, sender and recipient. A worker's attempt nonce prevents an expired attempt from overwriting newer state.
+
+The HTML renderer escapes display values and is shared with the browser preview. The worker sends an availability notice when the restaurant cannot supply three eligible wines. Provider acceptance tracks the handoff; inbox delivery is not measured by this state.
+
+See [webhook app](../examples/webapp.py), [event store and worker processing](../examples/delivery.py), [runtime](../examples/runtime.py), [provider adapters](../examples/providers.py) and [email renderer](../examples/email_render.py).

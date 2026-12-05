@@ -1,30 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="245" viewBox="0 0 960 245" role="img" aria-labelledby="title desc">
-<title id="title">Reference request lifecycle</title>
-<desc id="desc">Authenticate a synthetic form and resolve its venue; persist the request before acknowledgment; claim work with a lease and attempt fence; rank eligible catalog records and validate recommendations; render and deliver through the configured adapter, holding uncertain submissions for reconciliation. No historical deployment topology is disclosed.</desc>
-<rect width="960" height="245" fill="#0c192c"/>
-<text x="24" y="45" fill="#e7f0fd" font-size="21" font-family="Arial,sans-serif">Reference request lifecycle</text>
-<rect x="24" y="82" width="168" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="108" y="118" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="16">Signed ingress</text>
-<text x="108" y="145" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Authenticate form</text>
-<text x="108" y="164" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Resolve venue</text>
-<path d="M194 139 H207 M202 134 L207 139 L202 144" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="210" y="82" width="168" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="294" y="118" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="16">Durable queue</text>
-<text x="294" y="145" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Persist request</text>
-<text x="294" y="164" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Acknowledge ingress</text>
-<path d="M380 139 H393 M388 134 L393 139 L388 144" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="396" y="82" width="168" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="480" y="118" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="16">Worker claim</text>
-<text x="480" y="145" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Lease and fence</text>
-<text x="480" y="164" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Load eligible catalog</text>
-<path d="M566 139 H579 M574 134 L579 139 L574 144" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="582" y="82" width="168" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="666" y="118" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="16">Recommendation</text>
-<text x="666" y="145" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Rank and validate</text>
-<text x="666" y="164" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Build local claims</text>
-<path d="M752 139 H765 M760 134 L765 139 L760 144" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="768" y="82" width="168" height="114" rx="12" fill="#152943" stroke="#4978a0" stroke-width="2"/>
-<text x="852" y="118" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="16">Email delivery</text>
-<text x="852" y="145" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Mock or adapter</text>
-<text x="852" y="164" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Reconcile uncertainty</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="318" viewBox="0 0 960 318" role="img" aria-labelledby="title desc">
+<title id="title">From questionnaire to recommendation email</title><desc id="desc">The integrated path saves the signed questionnaire before acknowledgment. A worker reads the catalog and sends the recommendations via Postmark. The local demo previews the same renderer.</desc>
+<rect width="960" height="318" fill="#0c192c"/>
+<text x="24" y="38" fill="#e7f0fd" font-size="21" font-family="Arial,sans-serif">From questionnaire to recommendation email</text>
+<path d="M192 109 H210 M205 104 L210 109 L205 114" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M378 109 H396 M391 104 L396 109 L391 114" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M564 109 H582 M577 104 L582 109 L577 114" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 109 H768 M763 104 L768 109 L763 114" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M852 148 V202 M847 197 L852 202 L857 197" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M666 202 V148 M661 153 L666 148 L671 153" fill="none" stroke="#79c9bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+<rect x="24" y="70" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="108" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Questionnaire</text>
+<text x="108" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Taste, meal, email</text>
+<rect x="210" y="70" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="294" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Python webhook</text>
+<text x="294" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Identify restaurant</text>
+<rect x="396" y="70" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="480" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Request queue</text>
+<text x="480" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Save before HTTP 202</text>
+<rect x="582" y="70" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="666" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Background worker</text>
+<text x="666" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Claim request</text>
+<rect x="768" y="70" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="852" y="95" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Recommendation</text>
+<text x="852" y="114" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Select eligible wines</text>
+<rect x="582" y="202" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="666" y="227" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Restaurant catalog</text>
+<text x="666" y="246" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">SQLite / PostgreSQL</text>
+<rect x="768" y="202" width="168" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="852" y="227" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Email renderer</text>
+<text x="852" y="246" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Submit via Postmark</text>
+<rect x="24" y="202" width="354" height="78" rx="9" fill="#152943" stroke="#4978a0" stroke-width="2"/>
+<text x="201" y="227" text-anchor="middle" fill="#ecf2fc" font-family="Arial,sans-serif" font-size="15">Local browser demo</text>
+<text x="201" y="246" text-anchor="middle" fill="#afc2d9" font-family="Arial,sans-serif" font-size="12">Sample CSV, local ranking, email preview</text>
 </svg>

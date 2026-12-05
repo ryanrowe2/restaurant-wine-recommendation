@@ -11,7 +11,13 @@ from reviewed_screenshots import REVIEWED_SCREENSHOTS, is_reviewed_screenshot
 
 class ReviewedScreenshotTests(unittest.TestCase):
     def test_reviewed_assets_are_accepted(self):
-        self.assertEqual(len(REVIEWED_SCREENSHOTS), 2)
+        self.assertEqual(set(REVIEWED_SCREENSHOTS), {
+            'docs/screenshots/availability-email.png',
+            'docs/screenshots/recommendation-demo.png',
+            'docs/screenshots/recommendation-email.png',
+            'docs/screenshots/recommendation-mobile.png',
+            'docs/screenshots/selection-explanation.png',
+        })
         for rel, digest in REVIEWED_SCREENSHOTS.items():
             path = ROOT / rel
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
@@ -32,8 +38,10 @@ class ReviewedScreenshotTests(unittest.TestCase):
                 self.assertFalse(is_reviewed_screenshot(path, rel))
 
     def test_other_reviewed_image_cannot_substitute(self):
-        first, second = REVIEWED_SCREENSHOTS
-        self.assertFalse(is_reviewed_screenshot(ROOT / first, second))
+        for first in REVIEWED_SCREENSHOTS:
+            for second in REVIEWED_SCREENSHOTS:
+                if first != second:
+                    self.assertFalse(is_reviewed_screenshot(ROOT / first, second))
 
     def test_missing_file_rejected(self):
         rel = next(iter(REVIEWED_SCREENSHOTS))

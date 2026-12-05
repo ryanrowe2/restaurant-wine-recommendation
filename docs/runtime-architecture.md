@@ -1,18 +1,18 @@
-# Reference runtime architecture and trust boundaries
+# Runtime architecture
 
-![Reference request sequence](../diagrams/request-lifecycle.svg)
+![Request lifecycle](../diagrams/request-lifecycle.svg)
 
-This page describes **only the synthetic reference implementation**. It intentionally does not document a former employer's infrastructure, machine topology, database pool sizing, operational credentials, hosting identity, or observed vulnerabilities.
+The browser demo runs the preference form, catalog selection, recommendation construction and email preview in one local WSGI application. The integrated path separates webhook admission from background processing.
 
-| Reference boundary | Required contract |
-| --- | --- |
-| Ingress → request parser | Validate signed request bytes and allowed form mapping |
-| Webhook → venue identity | Bind to trusted server-side venue context |
-| Application → catalog | Parameterized, venue-scoped and bounded reads |
-| Catalog → ranking adapter | Only eligible fictional inventory may be proposed |
-| Model output → recommendation | Validate IDs and reconstruct descriptions from trusted catalog facts |
-| Delivery queue → provider adapter | Durable idempotency, submission fences, receipt checks, uncertain-delivery reconciliation |
+| Component | Responsibility |
+|---|---|
+| Typeform-compatible endpoint | Authenticate the raw body and resolve the restaurant binding |
+| SQLite event store | Persist requests, track claims and delivery attempts |
+| Catalog adapter | Read only the chosen restaurant's wines |
+| Ranking engine | Filter eligible inventory, broaden preferences and rank candidates |
+| OpenAI adapter | Select ordered catalog IDs when configured |
+| Email renderer and Postmark adapter | Build the HTML email and submit it to the provider |
 
-The runnable demonstration uses SQLite by default and includes separate PostgreSQL migration code. Its provider adapters can be exercised through local test doubles. **No live PostgreSQL, hosted CI, provider staging, TLS exposure, deployment or production load certification is asserted.**
+The worker loads the queue independently of the HTTP connection. SQLite is the default catalog implementation; PostgreSQL is an optional catalog adapter with versioned migrations. The event store remains SQLite. See [delivery lifecycle](webhook-and-email-delivery.md), [catalog ingestion](catalog-ingestion.md) and [integration setup](../examples/README.md).
 
-See [public evidence map](evidence-map.md) and [verification notes](verification-and-tradeoffs.md).
+Hosted CI exercises the offline reference and simulated provider contracts. Live provider staging and production deployment are separate integration work, documented in [verification and tradeoffs](verification-and-tradeoffs.md).

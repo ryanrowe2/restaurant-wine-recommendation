@@ -53,6 +53,24 @@ class FrontendDemoTests(unittest.TestCase):
         for record in recs:
             self.assertIn(record['description'],body)
 
+    def test_match_explanation_uses_actual_catalog_and_tiers(self):
+        _, _, body = self.request()
+        self.assertIn('We found 4 wines available by the glass at Valley Table.', body)
+        self.assertIn('Closest match', body)
+        self.assertIn('Similar match', body)
+        self.assertIn('Alternative', body)
+        self.assertIn('Red · semi-dry · no required taste characteristics', body)
+        self.assertIn('Technical selection details', body)
+        self.assertEqual(self.ids(body), ['a01', 'a02', 'a03'])
+        self.assertNotIn('Copper Summit', body)
+        self.assertNotIn('Deterministic catalog ranking', body)
+
+    def test_explanation_adapts_to_other_restaurant(self):
+        _, _, body = self.post(venue='venue_b', category='white', pairing='fish', characteristics=('fresh',))
+        self.assertIn('We found 3 wines available by the glass at Harbor House.', body)
+        self.assertIn('Tideglass', body)
+        self.assertNotIn('Juniper Ridge', body)
+
     def test_all_fields_present(self):
         _, _, body = self.request(); parsed=Parser(body)
         names={attrs.get('name') for tag,attrs in parsed.elements if tag in ('input','select')}
@@ -87,7 +105,8 @@ class FrontendDemoTests(unittest.TestCase):
         status, _, body=self.post(venue='venue_sparse')
         self.assertEqual(status,'200 OK');self.assertEqual(self.ids(body),[])
         self.assertIn('We could not find three wines at this restaurant for your selected serving format.',body)
-        self.assertIn('No recommendations have been invented',body)
+        self.assertIn('Please ask your server about other wines on the menu.',body)
+        self.assertNotIn('No recommendations have been invented',body)
 
     def test_unknown_venue_rejected(self): self.assertEqual(self.post(venue='other')[0],'400 Bad Request')
     def test_unknown_option_rejected(self): self.assertEqual(self.post(serving_format='other')[0],'400 Bad Request')
@@ -143,7 +162,7 @@ class EmailRendererTests(unittest.TestCase):
         self.assertIn(('td', {'style': 'padding:8px 26px;'}), elements)
         self.assertTrue(any(tag == 'td' and attrs.get('style', '').startswith('border-top:4px solid #80003d;') for tag, attrs in elements))
     def test_notice(self):
-        body=render_email([]);self.assertIn('could not find three eligible wines',body.lower());self.assertNotIn('<h2>',body)
+        body=render_email([]);self.assertIn('could not find three wines available',body.lower());self.assertNotIn('<h2>',body)
     def test_bad_counts(self):
         for records in (None,{},self.records[:1],self.records[:2],self.records+[self.records[0]]):
             with self.assertRaises(ContractError): render_email(records)

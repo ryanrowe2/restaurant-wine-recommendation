@@ -1,6 +1,6 @@
-# Restaurant Wine Reference — synthetic implementation
+# Integration and operations guide
 
-This is an illustrative implementation with fictional data, authored for offline engineering demonstrations. It is not an employer application, production deployment, or historical source reconstruction. Owner-authorized public publication is complete; original-source confidentiality remains in effect. Hosted CI is verified in the [release acceptance record](../docs/release-acceptance.md).
+Run the browser demo with `python examples/demo.py` (no provider credentials required), then open http://127.0.0.1:8000. This guide covers the integrated webhook, catalog database and delivery worker. See the [project overview](../README.md), [request example](../docs/product-contract.md) and [attribution](../ATTRIBUTION.md).
 
 ## Run the complete offline tests
 
@@ -12,15 +12,15 @@ python -B scripts/release_gate.py  # clean unpacked source only; for git checkou
 
 The standard-library WSGI webhook, durable SQLite stores, recipient-safe HTML renderer, OpenAI structured-output adapter, Postmark adapter and pollable queue worker form a complete **reference code path**. The signed Typeform input, venue binding and persisted queue are tested through the actual WSGI callable. HTTP responses do not synchronously send email.
 
-## Verified boundaries
+## Components and responsibilities
 
 - `webhook.py`, `webapp.py`: cryptographically verify raw Typeform body, match a configured form ID and independently mapped venue (including legacy hidden IDs), validate recipient and preferences, enqueue durable requests. Opaque route aliases are bound to secrets kept outside the repo.
 - `catalog_store.py`, `pipeline.py`: transactional full-record catalog replacement, bounded CSV, venue and serving-format isolation, fixed-size preference fallback, pairing-aware candidate ranking and strict catalog-ID response validation.
 - `delivery.py`, `runtime.py`, `worker.py`: durable queue, local worker polling, event state history, attempt fencing, retry limits, terminal failure review, operator reconciliation, retention cleanup. Remote submission is committed before the network call; timeouts and expired submission leases require operator verification and are **never automatically resent**.
 - `providers.py`: real HTTP request adapters, configured explicitly. Offline tests inject fake provider responses. A provider's *acceptance* does not mean the diner received or opened the message.
-- `postgres_catalog.py`, `migrations/001_portfolio_v2.sql`, `migrations/002_validate_tags.sql`, `migrations/003_legacy_review.sql`, `migrations/004_required_wine_fields.sql`, `migrations/005_canonical_tags.sql`, `migrations/006_review_archive_and_suggestions.sql`: staging Postgres implementation and non-destructive migration from the original database schema (when that database and an authorized staging instance are available). No real inventories are bundled.
+- `postgres_catalog.py`, `migrations/` (001–009): PostgreSQL catalog adapter with nine versioned migrations, including identity mapping, reviewed pairings and text/tag validation.
 
-## Suggested deployment
+## Configure the HTTP service and worker
 
 Supply secrets and an authenticated mapping of Typeform form ID → trusted venue (see `.env.example`). Leave `PG_DSN` empty for SQLite mode; set it only for an authorized PostgreSQL staging environment. Use a production WSGI server rather than the debugging server; e.g. configure Waitress to call `wsgi.get_application`. Run `python examples/worker.py --once` to process one batch, or `python examples/worker.py --poll-seconds 10` under a supervised worker process. Queue and catalog stores must be persistent files located outside source control with restricted filesystem access. The WSGI server and worker must share those state files and use a consistent UTC clock. Import a tested catalog before accepting real events. The worker has no credentials unless explicitly provided by the operator.
 
@@ -30,7 +30,7 @@ A pending request is claimable. Pre-submission errors are retried with backoff, 
 
 ### Insufficient inventory notification
 
-The customer-facing rule still requires exactly three catalog-eligible wine recommendations. When fewer than three exist, the **configured worker** sends an honest availability notice through the same durable outbox (`notify_insufficient=True`) without fabricating a wine. Standalone `process_event` calls default to terminal failure unless that notice policy is selected. A provider rejection or uncertain submission still follows the standard reconciliation states.
+The recommendation email contains three eligible wines. When fewer than three exist, the **configured worker** sends an availability notice through the same durable outbox (`notify_insufficient=True`) instead of recommendation cards. Standalone `process_event` calls default to terminal failure unless that notice policy is selected. A provider rejection or uncertain submission still follows the standard reconciliation states.
 
 ### Health, operations and data retention
 
@@ -40,14 +40,14 @@ The customer-facing rule still requires exactly three catalog-eligible wine reco
 
 The safe worker passes up to 12 eligible candidates to the structured-output model, then validates three distinct catalog-scoped wine IDs. The model returns only ordered catalog wine IDs; factual descriptions are assembled locally from catalog fields, preventing unsupported generated price or health claims. The model-facing strict schema uses a catalog-scoped `enum` of eligible wine IDs and fixed three-item output; locally enforced invariants additionally reject empty, duplicate, invented and oversized data. Live schema acceptance still requires staging verification.
 
-## Limits and staging work
+## Live integration checklist
 
-The local regression suite tests the real WSGI callable, store, worker and mocked HTTP provider contracts. It does **not** demonstrate valid paid OpenAI/Postmark credentials, live Typeform delivery, a PostgreSQL server, network interruption under actual production load, or end-to-end delivery in a staging environment. PostgreSQL dependency (`psycopg2`) is optional and is not required for offline tests. Install pinned optional dependencies using `python -m pip install -r requirements-integration.txt`, review dependency advisories, then run version-tracked transactional migrations against a disposable PostgreSQL database before any real deployment. The dependency installation and live provider calls were not available in the offline audit. The independent SQLite reference architecture is not claimed to be a production-equivalent replacement for the historical PostgreSQL app.
+The local regression suite tests the real WSGI callable, store, worker and mocked HTTP provider contracts. It does **not** demonstrate valid paid OpenAI/Postmark credentials, live Typeform delivery, a PostgreSQL server, network interruption under actual production load, or end-to-end delivery in a staging environment. PostgreSQL dependency (`psycopg2`) is optional and is not required for offline tests. Install pinned optional dependencies using `python -m pip install -r requirements-integration.txt`, review dependency advisories, then run version-tracked transactional migrations against a disposable PostgreSQL database before any real deployment. The dependency installation and live provider calls were not available in the offline audit. Use the PostgreSQL adapter only after staging the migrations and testing catalog operations.
 
-See the [issue-by-issue repair matrix](../docs/prepublication-repair-matrix.md) and [independent case-study evidence map](../docs/evidence-map.md). No employer source code, personal diner data, original wine inventory, or access secrets are included. Public posting of this synthetic reference was expressly authorized by the owner; private historical material remains withheld.
+See the [issue-by-issue repair matrix](../docs/prepublication-repair-matrix.md) and [independent case-study evidence map](../docs/evidence-map.md). Publication scope and rights are recorded in [attribution](../ATTRIBUTION.md).
 
 
-### Operational integrity controls (v3)
+### State storage and recovery
 
 - On POSIX, the event database is created with `0600` permissions and newly
   created state directories with `0700`; symbolic-link state paths are rejected.
@@ -65,19 +65,19 @@ See the [issue-by-issue repair matrix](../docs/prepublication-repair-matrix.md) 
   generate throwaway descriptions. Public descriptions come from catalog data.
 
 
-### Historical v5 source hardening
+### Catalog review and receipt verification (v5)
 
 [See the v5 remediation status](../docs/v5-remediation-status.md) for the 11 independently detected and repaired issues, 167 local regression tests, and honest external validation limits. PostgreSQL catalog replacement preserves approved pairing tags; new proposed pairings cannot silently overwrite reviewed data. The catalog importer stops reading after 10,001 rows, rather than exhausting arbitrary iterators. Operator reconciliation of a potentially accepted email requires an authenticated Postmark details lookup with matching `PalateEvent` metadata, sender and recipient. This is a **provider-acceptance** check, not proof of delivered mail. Workers must send with the event-correlation hash; old provider messages without it cannot be automatically confirmed.
 
-### Signed-response age and retention (v8)
+### Signed-response age and retention
 
 `submitted_at` must be an HMAC-authenticated Typeform UTC timestamp. Webhook ingress accepts responses submitted no more than 24 hours before the server clock (with at most 5 minutes future skew); older signed payloads fail validation even if an expired tombstone has been removed. Keep clocks synchronized. Typeform's normal retry window fits inside this horizon. This rule applies to the public WSGI HTTP path; trusted internal worker invocation already operates on persisted, previously authenticated requests.
 
-### v10 full-snapshot and SQL validation rules
+### Full-snapshot and SQL validation rules
 
 A trusted caller can explicitly replace an existing venue's catalog with zero wines using `replace_venue(venue_id, [], allow_empty=True)`. Without `allow_empty=True`, empty input is rejected to avoid accidental data loss. Both database adapters preserve venue registration while clearing wine rows inside a transaction; an unknown venue cannot be created by an empty snapshot. The SQLite adapter installs required-text and JSON-tag integrity triggers for direct SQL writers. Both `palate_valid_required_text` and `palate_valid_tag_array` must be registered with equivalent strict validators on every write connection; unregistered direct connections fail closed. Opening a database with invalid existing rows fails closed until approved repair or restoration. PostgreSQL migration `004_required_wine_fields.sql` adds an additive text-field integrity constraint; existing invalid rows must be repaired in staging before migration.
 
-### v11 staging rules
+### Staging import rules
 
 A full source-registry import clears the staged wine rows for numeric `legacy-N`
 venues that disappeared from the authoritative source registry, while retaining
@@ -88,7 +88,7 @@ letters, digits, `_` or `-`; noncanonical preexisting rows block migration and
 require explicit operator repair. Run these against a disposable authorized
 PostgreSQL instance before making live integration claims.
 
-### v12 review archive (PostgreSQL staging only)
+### PostgreSQL review archive
 
 Migration 006 introduces `portfolio_v2.wine_review_archive` so reviewed
 provenance/approvals survive temporary empty wine inventory. It backfills active
@@ -113,7 +113,7 @@ JSON, and PostgreSQL migration 008 quarantine/readback semantics. Live
 PostgreSQL and provider staging remain unverified. Owner-authorized publication is complete.
 
 
-## Current v18 reference release
+## Historical v18 reference release
 
 The [v18 release-closure record](../docs/v18-seven-finding-release-closure.md)
 tracks the seven independently reproduced A17 findings and their verified source

@@ -154,7 +154,8 @@ class HardenedTests(unittest.TestCase):
               now=100,notify_insufficient=True)
         self.assertEqual(result,'provider_accepted')
         self.assertEqual(out,[[]])
-        self.assertIn('could not find three eligible wines',render_email([]).lower())
+        self.assertIn('could not find three wines available for your selection',render_email([]).lower())
+        self.assertNotIn('<h2>',render_email([]))
     def test_long_pre_send_work_renews_lease(self):
         import delivery
         base=time.monotonic()
